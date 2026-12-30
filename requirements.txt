@@ -3,3 +3,4 @@ mysql-connector-python
 qrcode[pil]
 openpyxl
 python-dotenv
+gunicorn 
