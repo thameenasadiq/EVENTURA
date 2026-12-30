@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EVENTURA - College Event Management System</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<!-- NAVIGATION BAR -->
+<nav class="navbar navbar-expand-lg fixed-top" id="mainNavbar">
+    <div class="container">
+
+        <a class="navbar-brand fw-bold" href="#home">
+            <i class="bi bi-calendar2-check-fill"></i>
+            EVENTURA
+        </a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="#events">Events</a></li>
+                <li class="nav-item"><a class="nav-link" href="#student">Student</a></li>
+                <li class="nav-item"><a class="nav-link" href="#admin">Admin</a></li>
+                <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+            </ul>
+
+            <div class="d-flex gap-2 align-items-center">
+
+                {% if session.get('student_id') %}
+
+                    <span class="navbar-text">
+                        Welcome, {{ session.get('student_name') }}
+                    </span>
+
+                    <a href="/student-logout" class="btn btn-danger">
+                        Logout
+                    </a>
+
+                {% elif session.get('admin_id') %}
+
+                    <span class="navbar-text">
+                        Welcome, Admin
+                    </span>
+
+                    <a href="/admin-logout" class="btn btn-danger">
+                        Admin Logout
+                    </a>
+
+                {% else %}
+
+                    <a href="#login" class="btn btn-outline-primary">Login</a>
+                    <a href="#register" class="btn btn-primary">Register</a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+    </div>
+</nav>
+
+
+<!-- HOME SECTION -->
+<section id="home" class="hero-section">
+
+    <div class="container">
+
+        <div class="row align-items-center">
+
+            <div class="col-lg-6">
+
+                <span class="badge bg-primary-subtle text-primary mb-3">
+                    Smart College Event Management System
+                </span>
+
+                <h1>
+                    Discover and Participate in
+                    <span>College Events</span>
+                </h1>
+
+                <p>
+                    EVENTURA is a smart college event management
+                    platform that helps students discover upcoming
+                    college events and register online easily.
+                </p>
+
+                <p>
+                    Scan the QR code displayed on the college
+                    notice board to explore EVENTURA.
+                </p>
+
+                <div class="d-flex gap-3 flex-wrap">
+
+                    {% if session.get('student_id') %}
+
+                        <a href="#events" class="btn btn-primary btn-lg">
+                            Explore Events
+                        </a>
+
+                        <a href="#student-dashboard" class="btn btn-outline-primary btn-lg">
+                            My Dashboard
+                        </a>
+
+                    {% else %}
+
+                        <a href="#login" class="btn btn-primary btn-lg">
+                            Student Login
+                        </a>
+
+                        <a href="#register" class="btn btn-outline-primary btn-lg">
+                            Create Account
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-6 text-center">
+
+                <div class="hero-image">
+                    <i class="bi bi-calendar-event"></i>
+                    <h3>Welcome to EVENTURA</h3>
+                    <p>One Platform for College Events</p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+
+<!-- EVENTS SECTION -->
+<section id="events" class="section-padding">
+
+    <div class="container">
+
+        <div class="section-heading text-center">
+            <span>Campus Events</span>
+            <h2>Upcoming Events</h2>
+
+            <p>
+                Explore today's and the next three days'
+                college events.
+            </p>
+        </div>
+
+        {% if session.get('student_id') %}
+
+            <div class="text-center mb-4">
+                <span class="badge bg-primary fs-6" id="selectedCategory">
+                    All Events
+                </span>
+            </div>
+
+            <div class="row g-4" id="eventList">
+
+                {% if events %}
+
+                    {% set ns = namespace(seen=[]) %}
+
+                    {% for event in events %}
+
+                        {% set event_key = (event.category|string|lower|trim) ~ "|" ~ (event.title|string|lower|trim) %}
+
+                        {% if event_key not in ns.seen %}
+
+                            {% set ns.seen = ns.seen + [event_key] %}
+
+                            {% set status = namespace(registered=false) %}
+
+                            {% for registered_event in registered_events %}
+
+                                {% if registered_event.title == event.title
+                                      and registered_event.event_date == event.event_date %}
+
+                                    {% set status.registered = true %}
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                            <div class="col-md-6 col-lg-4 event-item"
+                                 data-category="{{ event.category }}">
+
+                                <div class="event-card h-100">
+
+                                    <div class="event-card-body">
+
+                                        <span class="badge bg-primary mb-2">
+                                            {{ event.category }}
+                                        </span>
+
+                                        <h4>{{ event.title }}</h4>
+
+                                        <p>{{ event.description }}</p>
+
+                                        <p>
+                                            <strong>Department:</strong>
+                                            {{ event.department }}
+                                        </p>
+
+                                        <p>
+                                            <i class="bi bi-calendar-event"></i>
+                                            {{ event.event_date }}
+                                        </p>
+
+                                        <p>
+                                            <i class="bi bi-clock"></i>
+                                            {{ event.event_time }}
+                                        </p>
+
+                                        <p>
+                                            <i class="bi bi-geo-alt"></i>
+                                            {{ event.venue }}
+                                        </p>
+
+                                        <p>
+                                            <strong>Registration Deadline:</strong>
+                                            {{ event.registration_deadline }}
+                                        </p>
+
+                                        {% if status.registered %}
+
+                                            <button type="button"
+                                                    class="btn btn-success w-100"
+                                                    disabled>
+                                                <i class="bi bi-check-circle-fill"></i>
+                                                Registered
+                                            </button>
+
+                                        {% else %}
+
+                                            <form action="/register-event"
+                                                  method="POST"
+                                                  class="event-register-form">
+
+                                                <input type="hidden"
+                                                       name="event_id"
+                                                       value="{{ event.event_id }}">
+
+                                                <button type="submit"
+                                                        class="btn btn-primary w-100">
+                                                    Register for Event
+                                                </button>
+
+                                                <div class="event-register-message mt-2"
+                                                     aria-live="polite">
+                                                </div>
+
+                                            </form>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="col-12 text-center">
+
+                        <div class="empty-events">
+                            <i class="bi bi-calendar-x"></i>
+                            <h4>No Upcoming Events</h4>
+
+                            <p>
+                                New college events will be displayed here
+                                when they are published by the admin.
+                            </p>
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            <div id="noCategoryEvents"
+                 class="text-center mt-4"
+                 style="display:none;">
+
+                <i class="bi bi-calendar-x fs-1"></i>
+                <h4>No Events Found</h4>
+
+                <p>
+                    No events are currently available in this category.
+                </p>
+
+            </div>
+
+        {% else %}
+
+            <div class="dashboard-card text-center">
+
+                <i class="bi bi-person-lock"></i>
+
+                <h3>Student Login Required</h3>
+
+                <p>
+                    Please login to view upcoming events
+                    and register for your preferred events.
+                </p>
+
+                <a href="#login" class="btn btn-primary">
+                    Student Login
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+</section>
+
+
+<!-- QR SECTION -->
+<section id="qr-section" class="section-padding">
+
+    <div class="container">
+
+        <div class="qr-section text-center">
+
+            <i class="bi bi-qr-code-scan"></i>
+
+            <h2>Scan. Discover. Register.</h2>
+
+            <p>
+                Scan the QR code displayed on the college notice board
+                using your mobile phone to open EVENTURA.
+            </p>
+
+            <p>
+                Login to explore upcoming college events
+                and complete your registration online.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- EVENT CATEGORIES -->
+{% if session.get('student_id') %}
+
+<section id="categories" class="section-padding">
+
+    <div class="container">
+
+        <div class="section-heading text-center">
+            <span>Explore</span>
+            <h2>Event Categories</h2>
+
+            <p>
+                Choose your preferred category to explore events.
+            </p>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-6 col-lg-3">
+                <div class="category-card"
+                     role="button"
+                     tabindex="0"
+                     onclick="filterEvents('Technical Events')"
+                     onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterEvents('Technical Events')}">
+
+                    <i class="bi bi-laptop"></i>
+                    <h4>Technical Events</h4>
+
+                    <p>
+                        Coding competitions, hackathons,
+                        paper presentations and more.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="category-card"
+                     role="button"
+                     tabindex="0"
+                     onclick="filterEvents('Cultural Events')"
+                     onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterEvents('Cultural Events')}">
+
+                    <i class="bi bi-music-note-beamed"></i>
+                    <h4>Cultural Events</h4>
+
+                    <p>
+                        Dance, singing, drama and
+                        cultural competitions.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="category-card"
+                     role="button"
+                     tabindex="0"
+                     onclick="filterEvents('Workshops')"
+                     onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterEvents('Workshops')}">
+
+                    <i class="bi bi-book"></i>
+                    <h4>Workshops</h4>
+
+                    <p>
+                        Python, Web Development,
+                        Cyber Security and UI/UX workshops.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="category-card"
+                     role="button"
+                     tabindex="0"
+                     onclick="filterEvents('Sports Events')"
+                     onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterEvents('Sports Events')}">
+
+                    <i class="bi bi-trophy"></i>
+                    <h4>Sports Events</h4>
+
+                    <p>
+                        Volleyball, badminton,
+                        cricket and athletics.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="text-center mt-4">
+            <button type="button"
+                    class="btn btn-outline-primary"
+                    onclick="filterEvents('All')">
+
+                <i class="bi bi-grid"></i>
+                View All Events
+
+            </button>
+        </div>
+
+    </div>
+
+</section>
+
+{% endif %}
+
+
+<!-- STUDENT SECTION -->
+<section id="student" class="section-padding">
+
+    <div class="container">
+
+        <div class="section-heading text-center">
+
+            <span>Student Portal</span>
+            <h2>Student Access</h2>
+
+            <p>
+                Access your EVENTURA student account.
+            </p>
+
+        </div>
+
+        {% if session.get('student_id') %}
+
+            <div class="dashboard-card text-center">
+
+                <i class="bi bi-person-circle"></i>
+
+                <h3>
+                    Welcome, {{ session.get('student_name') }}!
+                </h3>
+
+                <p>
+                    You are successfully logged in.
+                    Explore events and manage your registrations.
+                </p>
+
+                <a href="#student-dashboard" class="btn btn-primary">
+                    View My Dashboard
+                </a>
+
+                <a href="/student-logout" class="btn btn-danger">
+                    Logout
+                </a>
+
+            </div>
+
+        {% else %}
+
+            <div class="row g-4">
+
+                <!-- STUDENT LOGIN -->
+                <div class="col-lg-6" id="login">
+
+                    <div class="portal-card">
+
+                        <h3>Student Login</h3>
+
+                        <form action="/student-login"
+                              method="POST"
+                              id="loginForm"
+                              autocomplete="off">
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+                                    Register Number
+                                </label>
+
+                                <input type="text"
+                                       name="register_number"
+                                       class="form-control"
+                                       placeholder="Enter your register number"
+                                       autocomplete="off"
+                                       required>
+
+                            </div>
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+                                    Password
+                                </label>
+
+                                <input type="password"
+                                       name="password"
+                                       class="form-control"
+                                       placeholder="Enter your password"
+                                       autocomplete="new-password"
+                                       required>
+
+                            </div>
+
+                            <button type="submit"
+                                    class="btn btn-primary w-100">
+                                Login
+                            </button>
+
+                        </form>
+
+                        <div id="loginMessage"
+                             class="mt-3"
+                             aria-live="polite">
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- STUDENT REGISTRATION -->
+                <div class="col-lg-6" id="register">
+
+                    <div class="portal-card">
+
+                        <h3>Student Registration</h3>
+
+                        <form action="/student-register"
+                              method="POST"
+                              id="registerForm"
+                              autocomplete="off">
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+                                    Student Name
+                                </label>
+
+                                <input type="text"
+                                       name="student_name"
+                                       class="form-control"
+                                       placeholder="Enter your name"
+                                       autocomplete="off"
+                                       required>
+
+                            </div>
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+                                    Register Number
+                                </label>
+
+                                <input type="text"
+                                       name="register_number"
+                                       class="form-control"
+                                       placeholder="Enter register number"
+                                       autocomplete="off"
+                                       required>
+
+                            </div>
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+                                    Department
+                                </label>
+
+                                <input type="text"
+                                       name="department"
+                                       class="form-control"
+                                       placeholder="Enter your department"
+                                       autocomplete="off"
+                                       required>
+
+                            </div>
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+                                    Year of Study
+                                </label>
+
+                                <select name="year"
+                                        class="form-select"
+                                        autocomplete="off"
+                                        required>
+
+                                    <option value="">Select Year</option>
+                                    <option value="First Year">First Year</option>
+                                    <option value="Second Year">Second Year</option>
+                                    <option value="Final Year">Final Year</option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+                                    Email ID
+                                </label>
+
+                                <input type="email"
+                                       name="email"
+                                       class="form-control"
+                                       placeholder="Enter your Personal Email Address"
+                                       autocomplete="off"
+                                       required>
+
+                            </div>
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+                                    Password
+                                </label>
+
+                                <input type="password"
+                                       name="password"
+                                       class="form-control"
+                                       placeholder="Create a password"
+                                       autocomplete="new-password"
+                                       required>
+
+                            </div>
+
+                            <button type="submit"
+                                    class="btn btn-primary w-100">
+                                Create Account
+                            </button>
+
+                        </form>
+
+                        <div id="registerMessage"
+                             class="mt-3"
+                             aria-live="polite">
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<!-- STUDENT DASHBOARD -->
+<section id="student-dashboard" class="section-padding">
+
+    <div class="container">
+
+        <div class="section-heading text-center">
+
+            <span>My Account</span>
+            <h2>Student Dashboard</h2>
+
+            <p>
+                View your registered college events here.
+            </p>
+
+        </div>
+
+        {% if session.get('student_id') %}
+
+            <div class="dashboard-card">
+
+                <i class="bi bi-person-circle"></i>
+
+                <h3>
+                    Welcome, {{ student_name }}!
+                </h3>
+
+                <p>
+                    Here are your registered events.
+                </p>
+
+            </div>
+
+            {% if registered_events %}
+
+                <div class="row g-4 mt-3">
+
+                    {% for event in registered_events %}
+
+                        <div class="col-md-6 col-lg-4">
+
+                            <div class="dashboard-card h-100">
+
+                                <i class="bi bi-calendar-check"></i>
+
+                                <span class="badge bg-primary mb-2">
+                                    {{ event.category }}
+                                </span>
+
+                                <h4>{{ event.title }}</h4>
+
+                                <p>
+                                    <strong>Department:</strong>
+                                    {{ event.department }}
+                                </p>
+
+                                <p>
+                                    <strong>Date:</strong>
+                                    {{ event.event_date }}
+                                </p>
+
+                                <p>
+                                    <strong>Time:</strong>
+                                    {{ event.event_time }}
+                                </p>
+
+                                <p>
+                                    <strong>Venue:</strong>
+                                    {{ event.venue }}
+                                </p>
+
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    Registered
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="dashboard-card text-center mt-4">
+
+                    <i class="bi bi-calendar-x"></i>
+
+                    <h4>No Registered Events</h4>
+
+                    <p>
+                        You have not registered for any events yet.
+                    </p>
+
+                    <a href="#events" class="btn btn-primary">
+                        Explore Events
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        {% else %}
+
+            <div class="dashboard-card text-center">
+
+                <i class="bi bi-person-lock"></i>
+
+                <h3>Student Login Required</h3>
+
+                <p>
+                    Please login to view your registered events.
+                </p>
+
+                <a href="#login" class="btn btn-primary">
+                    Student Login
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<!-- REGISTRATION PROCESS -->
+<section id="registration-info" class="section-padding">
+
+    <div class="container">
+
+        <div class="section-heading text-center">
+            <span>Easy Registration</span>
+            <h2>Event Registration Process</h2>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="process-card">
+                    <i class="bi bi-qr-code-scan"></i>
+                    <h4>Step 1</h4>
+
+                    <p>
+                        Scan the college notice board QR code
+                        and open EVENTURA.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="process-card">
+                    <i class="bi bi-calendar-event"></i>
+                    <h4>Step 2</h4>
+
+                    <p>
+                        Login, view upcoming events and select
+                        your preferred event.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="process-card">
+                    <i class="bi bi-check-circle"></i>
+                    <h4>Step 3</h4>
+
+                    <p>
+                        Complete registration and view
+                        the confirmation in your dashboard.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ADMIN SECTION -->
+<section id="admin" class="section-padding">
+
+    <div class="container">
+
+        <div class="section-heading text-center">
+
+            <span>Management Portal</span>
+            <h2>Admin Login</h2>
+
+            <p>
+                Login to manage college events and registrations.
+            </p>
+
+        </div>
+
+        {% if session.get('admin_id') %}
+
+            <div class="dashboard-card text-center">
+
+                <i class="bi bi-shield-lock"></i>
+
+                <h3>Welcome, Admin!</h3>
+
+                <p>
+                    You are successfully logged in.
+                </p>
+
+                <a href="/admin-dashboard" class="btn btn-primary">
+                    Open Admin Dashboard
+                </a>
+
+                <a href="/admin-logout" class="btn btn-danger">
+                    Admin Logout
+                </a>
+
+            </div>
+
+        {% else %}
+
+            <div class="row justify-content-center">
+
+                <div class="col-md-6 col-lg-5">
+
+                    <div class="card shadow border-0 p-4 rounded-4">
+
+                        <div class="text-center mb-4">
+
+                            <i class="bi bi-shield-lock"
+                               style="font-size: 45px; color: #4f46e5;"></i>
+
+                            <h4 class="mt-2">EVENTURA Admin</h4>
+
+                        </div>
+
+                        <form id="adminLoginForm"
+                              autocomplete="off">
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+                                    Username
+                                </label>
+
+                                <input type="text"
+                                       name="username"
+                                       class="form-control"
+                                       placeholder="Enter admin username"
+                                       autocomplete="off"
+                                       required>
+
+                            </div>
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+                                    Password
+                                </label>
+
+                                <input type="password"
+                                       name="password"
+                                       class="form-control"
+                                       placeholder="Enter admin password"
+                                       autocomplete="new-password"
+                                       required>
+
+                            </div>
+
+                            <button type="submit"
+                                    class="btn btn-primary w-100">
+                                Admin Login
+                            </button>
+
+                            <p id="adminLoginMessage"
+                               class="text-center mt-3 mb-0"
+                               aria-live="polite">
+                            </p>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<!-- ABOUT SECTION -->
+<section id="about" class="section-padding">
+
+    <div class="container">
+
+        <div class="section-heading text-center">
+            <span>About Our Project</span>
+            <h2>About EVENTURA</h2>
+        </div>
+
+        <div class="about-content">
+
+            <p>
+                EVENTURA is a Smart College Event Management System
+                developed to simplify the process of organizing
+                and participating in college events.
+            </p>
+
+            <p>
+                The system allows students to discover upcoming
+                events through a QR code displayed on the college
+                notice board and register for events online.
+            </p>
+
+            <p>
+                It provides an admin portal to manage events,
+                view student registrations and download
+                registration details in Excel format.
+            </p>
+
+            <p>
+                EVENTURA is developed using HTML, CSS, JavaScript,
+                Bootstrap, Python Flask and MySQL.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- FOOTER -->
+<footer id="contact">
+
+    <div class="container">
+
+        <div class="row g-4">
+
+            <div class="col-lg-6">
+
+                <h3>
+                    <i class="bi bi-calendar2-check-fill"></i>
+                    EVENTURA
+                </h3>
+
+                <p>
+                    Smart College Event Management System.
+                    Discover, register and manage college events
+                    through one platform.
+                </p>
+
+            </div>
+
+            <div class="col-lg-3">
+
+                <h5>Quick Links</h5>
+
+                <ul class="list-unstyled">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#events">Events</a></li>
+                    <li><a href="#student">Student Portal</a></li>
+                    <li><a href="#admin">Admin Portal</a></li>
+                    <li><a href="#about">About</a></li>
+                </ul>
+
+            </div>
+
+            <div class="col-lg-3">
+
+                <h5>Project Details</h5>
+
+                <p>Final Year BCA Project</p>
+                <p>Python Flask</p>
+                <p>MySQL Database</p>
+
+            </div>
+
+        </div>
+
+        <hr>
+
+        <p class="text-center mb-0">
+            &copy; 2026 EVENTURA. All Rights Reserved.
+        </p>
+
+    </div>
+
+</footer>
+
+
+<!-- BOOTSTRAP JAVASCRIPT -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<!-- CATEGORY FILTER -->
+<script>
+
+function filterEvents(category) {
+
+    const eventCards =
+        document.querySelectorAll(".event-item");
+
+    const selectedCategory =
+        document.getElementById("selectedCategory");
+
+    const noEvents =
+        document.getElementById("noCategoryEvents");
+
+    if (!selectedCategory || !noEvents) {
+        return;
+    }
+
+    let visibleCount = 0;
+
+    eventCards.forEach(card => {
+
+        const eventCategory =
+            (card.dataset.category || "").trim().toLowerCase();
+
+        const selected =
+            category.trim().toLowerCase();
+
+        if (category === "All" || eventCategory === selected) {
+
+            card.style.display = "";
+            visibleCount++;
+
+        } else {
+
+            card.style.display = "none";
+
+        }
+
+    });
+
+    selectedCategory.textContent =
+        category === "All" ? "All Events" : category;
+
+    noEvents.style.display =
+        visibleCount === 0 ? "block" : "none";
+
+    document.getElementById("events").scrollIntoView({
+        behavior: "smooth"
+    });
+
+}
+
+</script>
+
+
+<!-- MESSAGE DISPLAY -->
+<script>
+
+function showFormMessage(container, success, message) {
+
+    container.replaceChildren();
+
+    const alertBox = document.createElement("div");
+
+    alertBox.className = success
+        ? "alert alert-success text-center mb-0"
+        : "alert alert-danger text-center mb-0";
+
+    const icon = document.createElement("i");
+
+    icon.className = success
+        ? "bi bi-check-circle-fill me-2"
+        : "bi bi-exclamation-circle-fill me-2";
+
+    const text = document.createElement("span");
+
+    text.textContent = message;
+
+    alertBox.append(icon, text);
+
+    container.appendChild(alertBox);
+
+}
+
+</script>
+
+
+<!-- STUDENT LOGIN AND REGISTRATION -->
+<script>
+
+async function setupStudentForm(formId, messageId) {
+
+    const form = document.getElementById(formId);
+
+    if (!form) {
+        return;
+    }
+
+    const messageBox = document.getElementById(messageId);
+
+    form.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const button =
+            form.querySelector('button[type="submit"]');
+
+        const originalText = button.textContent;
+
+        button.disabled = true;
+        button.textContent = "Please wait...";
+
+        messageBox.replaceChildren();
+
+        try {
+
+            const response = await fetch(form.action, {
+                method: "POST",
+                body: new FormData(form)
+            });
+
+            const result = await response.json();
+
+            showFormMessage(
+                messageBox,
+                result.success,
+                result.message
+            );
+
+            if (result.success && formId === "registerForm") {
+
+                form.reset();
+
+            }
+
+            if (result.success && formId === "loginForm") {
+
+                form.reset();
+                window.location.href = "/";
+
+            }
+
+        } catch (error) {
+
+            showFormMessage(
+                messageBox,
+                false,
+                "Something went wrong. Please try again."
+            );
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent = originalText;
+
+        }
+
+    });
+
+}
+
+setupStudentForm("loginForm", "loginMessage");
+setupStudentForm("registerForm", "registerMessage");
+
+</script>
+
+
+<!-- ADMIN LOGIN -->
+<script>
+
+const adminForm =
+    document.getElementById("adminLoginForm");
+
+if (adminForm) {
+
+    adminForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const button =
+            adminForm.querySelector('button[type="submit"]');
+
+        const message =
+            document.getElementById("adminLoginMessage");
+
+        button.disabled = true;
+        button.textContent = "Please wait...";
+
+        message.textContent = "";
+
+        try {
+
+            const response = await fetch("/admin-login", {
+                method: "POST",
+                body: new FormData(adminForm)
+            });
+
+            const result = await response.json();
+
+            message.textContent = result.message;
+
+            if (result.success) {
+
+                adminForm.reset();
+
+                message.style.color = "green";
+
+                window.location.href =
+                    result.redirect || "/admin-dashboard";
+
+            } else {
+
+                message.style.color = "red";
+
+                button.disabled = false;
+                button.textContent = "Admin Login";
+
+            }
+
+        } catch (error) {
+
+            message.textContent =
+                "Unable to connect. Please try again.";
+
+            message.style.color = "red";
+
+            button.disabled = false;
+            button.textContent = "Admin Login";
+
+        }
+
+    });
+
+}
+
+</script>
+
+
+<!-- EVENT REGISTRATION -->
+<script>
+
+document.querySelectorAll(".event-register-form").forEach(form => {
+
+    form.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const button =
+            form.querySelector("button[type='submit']");
+
+        const messageBox =
+            form.querySelector(".event-register-message");
+
+        button.disabled = true;
+        button.textContent = "Please wait...";
+
+        messageBox.replaceChildren();
+
+        try {
+
+            const response = await fetch(form.action, {
+                method: "POST",
+                body: new FormData(form)
+            });
+
+            const result = await response.json();
+
+            messageBox.replaceChildren();
+
+            const alertBox = document.createElement("div");
+
+            alertBox.className = result.success
+                ? "alert alert-success mt-2"
+                : "alert alert-danger mt-2";
+
+            const icon = document.createElement("i");
+
+            icon.className = result.success
+                ? "bi bi-check-circle-fill me-2"
+                : "bi bi-exclamation-circle-fill me-2";
+
+            const text = document.createElement("span");
+
+            text.textContent = result.message;
+
+            alertBox.append(icon, text);
+
+            messageBox.appendChild(alertBox);
+
+            if (result.success) {
+
+                button.textContent = "Registered ✓";
+
+                setTimeout(function() {
+                    window.location.reload();
+                }, 700);
+
+            } else {
+
+                button.disabled = false;
+                button.textContent = "Register for Event";
+
+            }
+
+        } catch (error) {
+
+            messageBox.textContent =
+                "Something went wrong. Please try again.";
+
+            button.disabled = false;
+            button.textContent = "Register for Event";
+
+        }
+
+    });
+
+});
+
+</script>
+
+
+<!-- CLEAR ALL FORM FIELDS WHEN PAGE LOADS OR RETURNS -->
+<script>
+
+function clearAllForms() {
+
+    const forms = [
+        "loginForm",
+        "registerForm",
+        "adminLoginForm"
+    ];
+
+    forms.forEach(function(formId) {
+
+        const form = document.getElementById(formId);
+
+        if (form) {
+            form.reset();
+        }
+
+    });
+
+    // Explicitly clear login and password fields.
+    document.querySelectorAll(
+        '#loginForm input, #registerForm input, #adminLoginForm input'
+    ).forEach(function(input) {
+
+        input.value = "";
+
+    });
+
+}
+
+// Runs when the page is opened or restored using browser back.
+window.addEventListener("pageshow", function() {
+
+    clearAllForms();
+
+    // Clear once more after the browser has had a chance
+    // to restore previously entered form values.
+    setTimeout(clearAllForms, 100);
+
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.env
+create_admin.py
+test_db.py

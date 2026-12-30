@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EVENTURA - Admin Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6fc;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background: #4338ca;
+        }
+
+        .navbar-brand {
+            color: white;
+            font-weight: bold;
+        }
+
+        .dashboard-card {
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+        }
+
+        .event-title {
+            color: #4338ca;
+            font-weight: bold;
+        }
+
+        .download-btn {
+            background: #4338ca;
+            color: white;
+        }
+
+        .download-btn:hover {
+            background: #312e81;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg px-4 py-3">
+    <a class="navbar-brand" href="/">EVENTURA | ADMIN</a>
+
+    <div class="ms-auto">
+        <span class="text-white me-3">
+            Welcome, {{ admin_username }}
+        </span>
+
+        <a href="/admin-logout" class="btn btn-light btn-sm">
+            Logout
+        </a>
+    </div>
+</nav>
+
+<div class="container py-5">
+
+    <h2 class="fw-bold mb-2">Admin Dashboard</h2>
+
+    <p class="text-secondary mb-4">
+        Manage college events and student registrations.
+    </p>
+
+    <div class="card dashboard-card p-4">
+
+        <h4 class="mb-4">Event Registration Details</h4>
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-hover align-middle">
+
+                <thead class="table-dark">
+                    <tr>
+                    
+                        <th>Event Name</th>
+                        <th>Department</th>
+                        <th>Event Date</th>
+                        <th>Venue</th>
+                        <th>Total Students</th>
+                        <th>Excel Download</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for event in events %}
+
+                    <tr>
+
+                        <td class="event-title">
+                            {{ event.title }}
+                        </td>
+
+                        <td>{{ event.department }}</td>
+
+                        <td>{{ event.event_date }}</td>
+
+                        <td>{{ event.venue }}</td>
+
+                        <td>
+                            <span class="badge bg-primary">
+                                {{ event.total_students }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <a href="/admin/download-excel/{{ event.event_id }}"
+                               class="btn download-btn btn-sm">
+                                Download Excel
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7" class="text-center text-secondary">
+                            No events available.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>s
