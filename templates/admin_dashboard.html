@@ -3,44 +3,90 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EVENTURA - Admin Dashboard</title>
+    <title>EVENTURA | Admin Dashboard</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
     <style>
         body {
-            background: #f4f6fc;
+            background: #f4f6fb;
             font-family: Arial, sans-serif;
         }
 
         .navbar {
-            background: #4338ca;
+            background: #172554;
         }
 
         .navbar-brand {
             color: white;
             font-weight: bold;
+            letter-spacing: 1px;
         }
 
-        .dashboard-card {
-            border: none;
-            border-radius: 14px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+        .main-container {
+            max-width: 1150px;
+            margin: 40px auto;
+            padding: 20px;
         }
 
-        .event-title {
-            color: #4338ca;
+        .welcome {
+            color: #172554;
             font-weight: bold;
         }
 
-        .download-btn {
-            background: #4338ca;
+        .dashboard-card {
+            background: white;
+            border: none;
+            border-radius: 16px;
+            padding: 35px 20px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,.06);
+            cursor: pointer;
+            transition: .2s;
+            height: 100%;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,.10);
+        }
+
+        .dashboard-card i {
+            font-size: 42px;
+            color: #2563eb;
+            margin-bottom: 15px;
+        }
+
+        .dashboard-card h4 {
+            color: #172554;
+            font-weight: bold;
+        }
+
+        .section-box {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.06);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            border: none;
+        }
+
+        .table thead {
+            background: #172554;
             color: white;
         }
 
-        .download-btn:hover {
-            background: #312e81;
-            color: white;
+        .hidden-section {
+            display: none;
         }
     </style>
 </head>
@@ -48,96 +94,355 @@
 <body>
 
 <nav class="navbar navbar-expand-lg px-4 py-3">
-    <a class="navbar-brand" href="/">EVENTURA | ADMIN</a>
+    <a class="navbar-brand" href="/">EVENTURA</a>
 
     <div class="ms-auto">
         <span class="text-white me-3">
+            <i class="bi bi-person-circle"></i>
             Welcome, {{ admin_username }}
         </span>
 
-        <a href="/admin-logout" class="btn btn-light btn-sm">
-            Logout
+        <a href="/admin-logout" class="btn btn-outline-light btn-sm">
+            <i class="bi bi-box-arrow-right"></i> Logout
         </a>
     </div>
 </nav>
 
-<div class="container py-5">
+<div class="main-container">
 
-    <h2 class="fw-bold mb-2">Admin Dashboard</h2>
+    <!-- MAIN DASHBOARD -->
+    <div id="homeSection">
 
-    <p class="text-secondary mb-4">
-        Manage college events and student registrations.
-    </p>
+        <h2 class="welcome mb-2">Admin Dashboard</h2>
+        <p class="text-secondary mb-4">
+            Manage college events and student registrations.
+        </p>
 
-    <div class="card dashboard-card p-4">
+        <div class="row g-4">
 
-        <h4 class="mb-4">Event Registration Details</h4>
+            <div class="col-md-6">
+                <div class="dashboard-card"
+                     onclick="showSection('addEventSection')">
 
-        <div class="table-responsive">
+                    <i class="bi bi-calendar-plus"></i>
 
-            <table class="table table-bordered table-hover align-middle">
+                    <h4>Add New Event</h4>
 
-                <thead class="table-dark">
-                    <tr>
-                    
-                        <th>Event Name</th>
-                        <th>Department</th>
-                        <th>Event Date</th>
-                        <th>Venue</th>
-                        <th>Total Students</th>
-                        <th>Excel Download</th>
-                    </tr>
-                </thead>
+                    <p class="text-secondary">
+                        Create and publish a new college event.
+                    </p>
 
-                <tbody>
+                    <button class="btn btn-primary">
+                        Add Event
+                    </button>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="dashboard-card"
+                     onclick="showSection('registeredSection')">
+
+                    <i class="bi bi-people"></i>
+
+                    <h4>View Registered Students</h4>
+
+                    <p class="text-secondary">
+                        View event details and student registrations.
+                    </p>
+
+                    <button class="btn btn-primary">
+                        View Students
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ADD EVENT SECTION -->
+    <div id="addEventSection" class="hidden-section">
+
+        <button class="btn btn-secondary mb-3" onclick="goBack()">
+            <i class="bi bi-arrow-left"></i> Back
+        </button>
+
+        <div class="section-box">
+
+            <h3 class="welcome mb-4">
+                <i class="bi bi-calendar-plus"></i>
+                Add New Event
+            </h3>
+
+            <form action="/admin/add-event" method="POST">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Event Name</label>
+                        <input type="text" name="title"
+                               class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Event Category</label>
+                        <select name="category" class="form-select" required>
+                            <option value="">Select Category</option>
+                            <option value="Technical">Technical Events</option>
+                            <option value="Cultural">Cultural Events</option>
+                            <option value="Workshops">Workshops</option>
+                            <option value="Sports">Sports Events</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Organizing Department</label>
+                        <input type="text" name="department"
+                               class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Venue</label>
+                        <input type="text" name="venue"
+                               class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Event Date</label>
+                        <input type="date" name="event_date"
+                               id="eventDate" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Event Start Time</label>
+                        <input type="time" name="event_time"
+                               class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Registration Deadline Date
+                        </label>
+                        <input type="date" id="deadlineDate"
+                               class="form-control" readonly>
+                        <small class="text-secondary">
+                            Automatically set to 2 days before the event.
+                        </small>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Registration Deadline Time
+                        </label>
+                        <input type="time" name="registration_deadline_time"
+                               class="form-control" required>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Event Description</label>
+                        <textarea name="description" rows="4"
+                                  class="form-control"
+                                  placeholder="Enter event description"
+                                  required></textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-plus-circle"></i>
+                            Add Event
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- REGISTERED STUDENTS SECTION -->
+    <div id="registeredSection" class="hidden-section">
+
+        <button class="btn btn-secondary mb-3" onclick="goBack()">
+            <i class="bi bi-arrow-left"></i> Back
+        </button>
+
+        <div class="section-box">
+
+            <h3 class="welcome mb-4">
+                <i class="bi bi-people"></i>
+                Event Registration Details
+            </h3>
+
+            {% if events %}
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Event ID</th>
+                            <th>Event Name</th>
+                            <th>Department</th>
+                            <th>Venue</th>
+                            <th>Date</th>
+                            <th>Total Students</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
 
                     {% for event in events %}
 
-                    <tr>
+                        <tr>
+                            <td>{{ event.event_id }}</td>
 
-                        <td class="event-title">
-                            {{ event.title }}
-                        </td>
+                            <td>{{ event.title }}</td>
 
-                        <td>{{ event.department }}</td>
+                            <td>{{ event.department }}</td>
 
-                        <td>{{ event.event_date }}</td>
+                            <td>{{ event.venue }}</td>
 
-                        <td>{{ event.venue }}</td>
+                            <td>{{ event.event_date }}</td>
 
-                        <td>
-                            <span class="badge bg-primary">
-                                {{ event.total_students }}
-                            </span>
-                        </td>
+                            <td>
+                                <span class="badge bg-primary">
+                                    {{ event.total_students }}
+                                </span>
+                            </td>
 
-                        <td>
-                            <a href="/admin/download-excel/{{ event.event_id }}"
-                               class="btn download-btn btn-sm">
-                                Download Excel
-                            </a>
-                        </td>
-                    </tr>
+                            <td>
+                                <button class="btn btn-sm btn-info text-white"
+                                        type="button"
+                                        data-bs-toggle="collapse"
+                                        data-bs-target="#students{{ event.event_id }}">
+                                    View Students
+                                </button>
 
-                    {% else %}
+                                <a href="/admin/download-excel/{{ event.event_id }}"
+                                   class="btn btn-sm btn-success mt-1">
+                                    <i class="bi bi-file-earmark-excel"></i>
+                                    Excel
+                                </a>
+                            </td>
+                        </tr>
 
-                    <tr>
-                        <td colspan="7" class="text-center text-secondary">
-                            No events available.
-                        </td>
-                    </tr>
+                        <tr class="collapse"
+                            id="students{{ event.event_id }}">
+
+                            <td colspan="7">
+
+                                <h6 class="fw-bold mb-3">
+                                    Registered Students -
+                                    {{ event.title }}
+                                </h6>
+
+                                {% if event.students %}
+
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-bordered">
+
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Student Name</th>
+                                                <th>Register Number</th>
+                                                <th>Department</th>
+                                                <th>Email</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+                                            {% for student in event.students %}
+                                            <tr>
+                                                <td>{{ student.name }}</td>
+                                                <td>{{ student.register_number }}</td>
+                                                <td>{{ student.department }}</td>
+                                                <td>{{ student.email }}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+
+                                    </table>
+                                </div>
+
+                                {% else %}
+
+                                <p class="text-secondary">
+                                    No students registered for this event yet.
+                                </p>
+
+                                {% endif %}
+
+                            </td>
+                        </tr>
 
                     {% endfor %}
 
-                </tbody>
+                    </tbody>
+                </table>
 
-            </table>
+            </div>
+
+            {% else %}
+
+            <div class="text-center py-5">
+                <i class="bi bi-calendar-x fs-1 text-secondary"></i>
+                <h5 class="mt-3">No Events Available</h5>
+                <p class="text-secondary">
+                    No events have been added yet.
+                </p>
+            </div>
+
+            {% endif %}
 
         </div>
-
     </div>
 
 </div>
 
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+    function showSection(sectionId) {
+
+        document.getElementById("homeSection").style.display = "none";
+        document.getElementById("addEventSection").style.display = "none";
+        document.getElementById("registeredSection").style.display = "none";
+
+        document.getElementById(sectionId).style.display = "block";
+    }
+
+    function goBack() {
+
+        document.getElementById("homeSection").style.display = "block";
+        document.getElementById("addEventSection").style.display = "none";
+        document.getElementById("registeredSection").style.display = "none";
+    }
+
+    const eventDate = document.getElementById("eventDate");
+    const deadlineDate = document.getElementById("deadlineDate");
+
+    eventDate.addEventListener("change", function () {
+
+        if (!this.value) {
+            deadlineDate.value = "";
+            return;
+        }
+
+        const date = new Date(this.value + "T00:00:00");
+        date.setDate(date.getDate() - 2);
+
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+
+        deadlineDate.value = `${year}-${month}-${day}`;
+    });
+
+</script>
+
 </body>
-</html>s
+</html>
